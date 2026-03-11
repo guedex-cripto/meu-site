@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2Quebrada - Loja de Camisetas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+        
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        /* ajustes para celular */
+        @media (max-width: 600px) {
+            .products-grid {
+                gap: 15px;
+            }
+            .product-card {
+                box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            }
+            .product-image {
+                width: 100%;
+                aspect-ratio: 1 / 1;
+                background-color: white;
+                border-radius: 10px 10px 0 0;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .product-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+            .product-info h3 {
+                font-size: 18px;
+            }
+            .product-info p {
+                font-size: 13px;
+            }
+            .price {
+                font-size: 20px;
+            }
+            .btn {
+                padding: 10px;
+                font-size: 14px;
+            }
+            header h1 {
+                font-size: 28px;
+            }
+            header p {
+                font-size: 12px;
+            }
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .product-image {
+            width: 250px;
+            height: 250px;
+            background-color: white;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+        .product-info h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .product-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d20c0c;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #d20c0c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #a00c0c;
+        }
+        
+        .section-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            border-bottom: 3px solid #d20c0c;
+            padding-bottom: 10px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .cart-icon {
+            font-size: 28px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s;
+        }
+        
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #d20c0c;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal.show {
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .modal-content {
+            background-color: white;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #d20c0c;
+            padding-bottom: 10px;
+        }
+        
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #333;
+        }
+        
+        .close:hover {
+            color: #d20c0c;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-price {
+            color: #d20c0c;
+            font-weight: bold;
+        }
+        
+        .cart-item-remove {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .cart-item-remove:hover {
+            background-color: #ff5252;
+        }
+        
+        .cart-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .cart-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 2px solid #d20c0c;
+        }
+        
+        .cart-total {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn-whatsapp {
+            width: 100%;
+            padding: 15px;
+            background-color: #25d366;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: #1da54b;
+        }
+        
+        .btn-whatsapp:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <div>
+                <h1>🏆 2QUEBRADA ⚽</h1>
+                <p>seja bem vindo à 2QUEBRADA!</p>
+            </div>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒
+                <div class="cart-count" id="cartCount">0</div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Modal do Carrinho -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="toggleCart()">&times;</span>
+                Carrinho
+            </div>
+            <div id="cartItems"></div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cartTotal">R$ 0,00</span>
+                </div>
+                <button class="btn-whatsapp" id="checkoutBtn" onclick="finalizeWhatsApp()" disabled>
+                    ✓ Finalizar no WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2 class="section-title">Coleção de Camisetas</h2>
+        
+        <div class="products-grid">
+            <!-- Brasil -->
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="img/brasil.jpeg" alt="Camisa Brasil" height="250px" width="250px">
+                </div>
+                <div class="product-info">
+                    <h3>Camisa Brasil</h3>
+                    <p>Amarela clássica da seleção</p>
+                    <div class="price">R$ 150,00</div>
+                    <button class="btn" onclick="addToCart('Camisa Brasil', 150.00)">comprar</button>
+                </div>
+            </div>
+            
+            <!-- Brasil Azul -->
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="img/brasil-azul.jpeg" alt="Camisa Brasil Azul" height="250px" width="250px">
+                </div>
+                <div class="product-info">
+                    <h3>Camisa Brasil Azul</h3>
+                    <p>Azul tradicional da seleção</p>
+                    <div class="price">R$ 150,00</div>
+                    <button class="btn" onclick="addToCart('Camisa Brasil Azul', 150.00)">comprar</button>
+                </div>
+            </div>
+            
+            <!-- Flamengo -->
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="img/flamengo.jpeg" alt="Camisa Flamengo" height="250px" width="250px">
+                </div>
+                <div class="product-info">
+                    <h3>Camisa Flamengo</h3>
+                    <p>Vermelho e preto do mengão</p>
+                    <div class="price">R$ 130,00</div>
+                    <button class="btn" onclick="addToCart('Camisa Flamengo', 130.00)">comprar</button>
+                </div>
+            </div>
+            
+            <!-- Corinthians -->
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="img/corinthians.jpeg" alt="Camisa Corinthians" height="250px" width="250px">
+                </div>
+                <div class="product-info">
+                    <h3>Camisa Corinthians</h3>
+                    <p>Preto e branco do timão</p>
+                    <div class="price">R$ 130,00</div>
+                    <button class="btn" onclick="addToCart('Camisa Corinthians', 130.00)">comprar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let cart = [];
+        
+        function addToCart(productName, price) {
+            cart.push({ name: productName, price: price, id: Date.now() });
+            updateCart();
+            toggleCart();
+        }
+        
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+        
+        function updateCart() {
+            // Atualizar contador
+            document.getElementById('cartCount').textContent = cart.length;
+            
+            // Atualizar botão
+            document.getElementById('checkoutBtn').disabled = cart.length === 0;
+            
+            // Atualizar items
+            const cartItemsDiv = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<div class="cart-empty">Seu carrinho está vazio</div>';
+                document.getElementById('cartTotal').textContent = 'R$ 0,00';
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                total += item.price;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">R$ ${item.price.toFixed(2)}</div>
+                        </div>
+                        <button class="cart-item-remove" onclick="removeFromCart(${item.id})">✕ Remover</button>
+                    </div>
+                `;
+            });
+            
+            cartItemsDiv.innerHTML = html;
+            document.getElementById('cartTotal').textContent = 'R$ ' + total.toFixed(2);
+        }
+        
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.classList.toggle('show');
+        }
+        
+        function finalizeWhatsApp() {
+            if (cart.length === 0) return;
+            
+            let message = 'Olá! 👋 Gostaria de finalizar meu pedido na 2QUEBRADA:\n\n';
+            let total = 0;
+            
+            cart.forEach(item => {
+                message += `• ${item.name} - R$ ${item.price.toFixed(2)}\n`;
+                total += item.price;
+            });
+            
+            message += `\n*Total: R$ ${total.toFixed(2)}*\n\nPor favor, confirme o pedido!`;
+            
+            // Encode a mensagem para URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Substitua o número de telefone pelo seu número real (com código do país)
+            const phoneNumber = '5511954344537'; // Exemplo: Brasil +55 85 99999-9999
+            
+            // Abrir WhatsApp
+            window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+        }
+        
+        // Fechar modal ao clicar fora
+        document.getElementById('cartModal')?.addEventListener('click', function(e) {
+            if (e.target === this) toggleCart();
+        });
+    </script>
+</body>
+</html>
